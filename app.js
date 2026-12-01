@@ -7,19 +7,36 @@ const T_HOMME = [40, 41, 42, 43, 44, 45];
 const T_MIXTE = [38, 39, 40, 41, 42, 43, 44];
 
 // Catalogue : pour ajouter un produit, ajoute une ligne ici.
-// Sans "image", une illustration de la "couleur" indiquée est affichée :
-// remplace-la en ajoutant image: "ton-fichier.jpg" (photo dans le même dossier).
+// Photo : par défaut le site cherche  images/produit-<id>.jpg  (ex. images/produit-4.jpg).
+// Un produit sans photo n'est PAS affiché. On peut aussi forcer un fichier : image: "mon-fichier.jpg".
 const PRODUITS = [
   { id: 1,  nom: "Basket Urbaine",       categorie: "Baskets",    prix: 299, image: "shoes.jpg",  vignette: "urb.png",   tailles: T_MIXTE, populaire: true },
   { id: 2,  nom: "Chaussure classique",  categorie: "Classiques", prix: 399, image: "claasi.jpg", vignette: "class.png", tailles: T_HOMME, populaire: true },
   { id: 3,  nom: "Basket Tendance",      categorie: "Baskets",    prix: 279, ancienPrix: 349, image: "tend.jpg", vignette: "tend.jpg", tailles: T_MIXTE, populaire: true },
-  { id: 4,  nom: "Running Pro",          categorie: "Sport",      prix: 349, couleur: "#2563eb", tailles: T_MIXTE, populaire: true },
-  { id: 5,  nom: "Mocassin Cuir",        categorie: "Classiques", prix: 459, couleur: "#8b5a2b", tailles: T_HOMME },
-  { id: 6,  nom: "Sandale Confort",      categorie: "Sandales",   prix: 149, couleur: "#d97706", tailles: T_MIXTE },
-  { id: 7,  nom: "Botte Chelsea",        categorie: "Bottes",     prix: 529, couleur: "#3f2a1d", tailles: T_HOMME },
-  { id: 8,  nom: "Sneakers Blanches",    categorie: "Baskets",    prix: 319, ancienPrix: 399, couleur: "#cbd5e1", tailles: T_MIXTE },
-  { id: 9,  nom: "Chaussure de Ville",   categorie: "Classiques", prix: 429, couleur: "#111827", tailles: T_HOMME },
-  { id: 10, nom: "Claquette Été",        categorie: "Sandales",   prix: 99,  couleur: "#16a34a", tailles: T_MIXTE }
+  { id: 4,  nom: "Running Pro",          categorie: "Sport",      prix: 349, tailles: T_MIXTE, populaire: true },
+  { id: 5,  nom: "Mocassin Cuir",        categorie: "Classiques", prix: 459, tailles: T_HOMME },
+  { id: 6,  nom: "Sandale Confort",      categorie: "Sandales",   prix: 149, tailles: T_MIXTE },
+  { id: 7,  nom: "Botte Chelsea",        categorie: "Bottes",     prix: 529, tailles: T_HOMME },
+  { id: 8,  nom: "Sneakers Blanches",    categorie: "Baskets",    prix: 319, ancienPrix: 399, tailles: T_MIXTE },
+  { id: 9,  nom: "Chaussure de Ville",   categorie: "Classiques", prix: 429, tailles: T_HOMME },
+  { id: 10, nom: "Claquette Été",        categorie: "Sandales",   prix: 99,  tailles: T_MIXTE },
+  { id: 11, nom: "Sneakers Noires",      categorie: "Baskets",    prix: 339, tailles: T_MIXTE },
+  { id: 12, nom: "Basket Montante",      categorie: "Baskets",    prix: 369, ancienPrix: 449, tailles: T_MIXTE },
+  { id: 13, nom: "Training Flex",        categorie: "Sport",      prix: 329, tailles: T_MIXTE },
+  { id: 14, nom: "Chaussure de Salle",   categorie: "Sport",      prix: 289, tailles: T_MIXTE },
+  { id: 15, nom: "Sandale Cuir",         categorie: "Sandales",   prix: 189, tailles: T_MIXTE },
+  { id: 16, nom: "Tong Plage",           categorie: "Sandales",   prix: 79,  tailles: T_MIXTE },
+  { id: 17, nom: "Derby Marron",         categorie: "Classiques", prix: 479, tailles: T_HOMME },
+  { id: 18, nom: "Botte Montagne",       categorie: "Bottes",     prix: 599, tailles: T_HOMME },
+  { id: 19, nom: "Boots Daim",           categorie: "Bottes",     prix: 499, tailles: T_MIXTE },
+  { id: 20, nom: "Slip-on Toile",        categorie: "Baskets",    prix: 199, tailles: T_MIXTE },
+  // Emplacements supplémentaires pour tes photos de baskets : renomme le produit selon la photo
+  { id: 21, nom: "Basket Classic",       categorie: "Baskets",    prix: 289, tailles: T_MIXTE },
+  { id: 22, nom: "Basket Street",        categorie: "Baskets",    prix: 309, tailles: T_MIXTE },
+  { id: 23, nom: "Basket Sport",         categorie: "Baskets",    prix: 329, tailles: T_MIXTE },
+  { id: 24, nom: "Basket Rétro",         categorie: "Baskets",    prix: 349, tailles: T_MIXTE },
+  { id: 25, nom: "Basket Confort",       categorie: "Baskets",    prix: 269, tailles: T_MIXTE },
+  { id: 26, nom: "Basket Légère",        categorie: "Baskets",    prix: 299, tailles: T_MIXTE }
 ];
 
 /* ====== PANIER (stocké dans le navigateur) ====== */
@@ -114,14 +131,9 @@ function el(tag, classe, texte) {
   return e;
 }
 
-// Photo du produit, ou illustration de couleur si aucune photo n'est fournie
+// Chemin de la photo du produit
 function imageProduit(p, champ) {
-  if (p[champ] || p.image) return p[champ] || p.image;
-  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">' +
-    '<path d="M50 212V182Q50 160 72 155L132 140Q152 98 192 110L232 150Q300 160 332 190Q352 200 352 215Z" fill="' + (p.couleur || "#999") + '"/>' +
-    '<rect x="50" y="212" width="302" height="24" rx="12" fill="#222"/>' +
-    '<path d="M150 135L172 160M175 125L197 150" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".6"/></svg>';
-  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  return p[champ] || p.image || ("images/produit-" + p.id + ".jpg");
 }
 
 function creerCarte(p, champImage) {
@@ -131,7 +143,15 @@ function creerCarte(p, champImage) {
   const img = el("img");
   img.src = imageProduit(p, champImage);
   img.alt = p.nom;
-  img.loading = "lazy";
+  img.onerror = function () {
+    const grille = carte.parentNode;
+    carte.remove();
+    if (!grille) return;
+    const restant = grille.querySelectorAll(".prod-card").length;
+    const compteur = document.getElementById("compteur");
+    if (compteur) compteur.textContent = restant + (restant > 1 ? " produits" : " produit");
+    if (restant === 0) grille.appendChild(el("p", "", "Aucun produit disponible pour le moment."));
+  };
   zone.appendChild(img);
   if (p.ancienPrix) {
     zone.appendChild(el("span", "badge", "-" + Math.round((1 - p.prix / p.ancienPrix) * 100) + "%"));
