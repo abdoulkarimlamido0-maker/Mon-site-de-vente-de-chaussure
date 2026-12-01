@@ -31,11 +31,10 @@ const PRODUITS = [
   { id: 19, nom: "Boots Daim",           categorie: "Bottes",     prix: 499, tailles: T_MIXTE },
   { id: 20, nom: "Slip-on Toile",        categorie: "Baskets",    prix: 199, tailles: T_MIXTE },
   // Emplacements supplémentaires pour tes photos de baskets : renomme le produit selon la photo
-  { id: 21, nom: "Basket Classic",       categorie: "Baskets",    prix: 289, tailles: T_MIXTE },
-  { id: 22, nom: "Basket Street",        categorie: "Baskets",    prix: 309, tailles: T_MIXTE },
-  { id: 23, nom: "Basket Sport",         categorie: "Baskets",    prix: 329, tailles: T_MIXTE },
-  { id: 24, nom: "Basket Rétro",         categorie: "Baskets",    prix: 349, tailles: T_MIXTE },
-  { id: 25, nom: "Basket Confort",       categorie: "Baskets",    prix: 269, tailles: T_MIXTE },
+  { id: 21, nom: "Basket Classic",       categorie: "Baskets",    prix: 289, image: "images/basket1", tailles: T_MIXTE, populaire: true },
+  { id: 22, nom: "Basket Street",        categorie: "Baskets",    prix: 309, image: "images/basket2", tailles: T_MIXTE },
+  { id: 23, nom: "Basket Sport",         categorie: "Baskets",    prix: 329, image: "images/basket3", tailles: T_MIXTE },
+  { id: 24, nom: "Basket Rétro",         categorie: "Baskets",    prix: 349, image: "images/basket4", tailles: T_MIXTE },
   { id: 26, nom: "Basket Légère",        categorie: "Baskets",    prix: 299, tailles: T_MIXTE }
 ];
 
