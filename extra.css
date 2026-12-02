@@ -1,0 +1,144 @@
+/* Styles ajoutés pour le panier et la commande.
+   À charger APRÈS design.css pour ne rien casser du design existant. */
+
+[hidden] { display: none !important; }
+
+/* Sélecteur de pointure et bouton dans les cartes produits */
+.prod-card select.taille {
+  display: block;
+  width: 100%;
+  max-width: 250px;
+  margin: 8px 0 12px;
+  padding: 8px;
+  font-size: 1rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
+.prod-card button.btn {
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+/* Notification "ajouté au panier" */
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translate(-50%, 20px);
+  background: #222;
+  color: #fff;
+  padding: 12px 20px;
+  border-radius: 8px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+  z-index: 1000;
+}
+#toast.visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* Page panier : .container est en flex dans design.css, on repasse en bloc */
+.panier { padding: 32px 0; }
+.panier .container { display: block; }
+
+.table-wrap { overflow-x: auto; }
+
+.table-panier {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 16px;
+}
+.table-panier th,
+.table-panier td {
+  padding: 10px;
+  text-align: left;
+  border-bottom: 1px solid #ddd;
+}
+
+.qte { display: inline-flex; align-items: center; gap: 10px; }
+
+.btn-qte {
+  min-width: 34px;
+  min-height: 34px;
+  padding: 0 8px;
+  border: 1px solid #bbb;
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+  font: inherit;
+}
+.btn-qte:hover { background: #f0f0f0; }
+
+.total-ligne { font-size: 1.2rem; text-align: right; margin: 8px 0 24px; }
+
+/* Formulaire de commande */
+.form-commande { max-width: 520px; }
+.form-commande h3 { margin-bottom: 12px; }
+
+.form-commande label {
+  display: block;
+  margin-top: 14px;
+  font-weight: bold;
+}
+.form-commande input[type="text"],
+.form-commande input[type="tel"],
+.form-commande textarea {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px;
+  font: inherit;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  box-sizing: border-box;
+}
+.form-commande textarea { min-height: 80px; resize: vertical; }
+
+.form-commande fieldset {
+  margin: 20px 0;
+  padding: 12px 14px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+}
+.form-commande fieldset label { font-weight: normal; margin-top: 8px; }
+
+.form-commande button.btn {
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 1rem;
+}
+
+.erreur {
+  margin: 12px 0;
+  padding: 10px 12px;
+  border: 1px solid #c0392b;
+  border-radius: 6px;
+  color: #922b21;
+  background: #fdecea;
+}
+
+.confirmation { max-width: 520px; padding: 20px 0; }
+
+/* Texte réservé aux lecteurs d'écran */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Consignes de paiement après commande */
+.consigne {
+  margin: 12px 0;
+  padding: 14px 16px;
+  border-left: 4px solid #e4572e;
+  background: #fff;
+  border-radius: 6px;
+}
