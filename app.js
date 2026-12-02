@@ -3,6 +3,18 @@
 // Exemple : 212612345678
 const NUMERO_WHATSAPP = "212600000000";
 
+// Supabase : Dashboard > Settings > API Keys > clé "Publishable" (commence par sb_publishable_).
+// Mets ICI uniquement la clé publique. JAMAIS la clé "secret" (sb_secret_...) ni "service_role".
+const SUPABASE_URL = "https://ciwsrgsapnwusezytwnb.supabase.co/rest/v1/";
+const SUPABASE_CLE = "sb_publishable_SPBVYuVEWcNpm7zkajDOPA_JofROosd";
+
+// Infos affichées au client APRÈS validation de sa commande (à remplacer par les tiennes)
+const PAIEMENT = {
+  titulaire: "Nom Prénom du titulaire",
+  rib: "000 000 0000000000000000 00",   // virement bancaire
+  mobile: "06 00 00 00 00"              // Orange Money, Inwi Money, Cash Plus, wallet bancaire
+};
+
 const T_HOMME = [40, 41, 42, 43, 44, 45];
 const T_MIXTE = [38, 39, 40, 41, 42, 43, 44];
 
@@ -31,10 +43,10 @@ const PRODUITS = [
   { id: 19, nom: "Boots Daim",           categorie: "Bottes",     prix: 499, tailles: T_MIXTE },
   { id: 20, nom: "Slip-on Toile",        categorie: "Baskets",    prix: 199, tailles: T_MIXTE },
   // Emplacements supplémentaires pour tes photos de baskets : renomme le produit selon la photo
-  { id: 21, nom: "Basket Classic",       categorie: "Baskets",    prix: 289, image: "basket1.jpg", tailles: T_MIXTE, populaire: true },
-  { id: 22, nom: "Basket Street",        categorie: "Baskets",    prix: 309, image: "basket2.jpg", tailles: T_MIXTE },
-  { id: 23, nom: "Basket Sport",         categorie: "Baskets",    prix: 329, image: "basket3.jpg", tailles: T_MIXTE },
-  { id: 24, nom: "Basket Rétro",         categorie: "Baskets",    prix: 349, image: "basket4.jpg", tailles: T_MIXTE },
+  { id: 21, nom: "Basket Classic",       categorie: "Baskets",    prix: 289, image: "baskets1.jpg", tailles: T_MIXTE, populaire: true },
+  { id: 22, nom: "Basket Street",        categorie: "Baskets",    prix: 309, image: "baskets2.jpg", tailles: T_MIXTE },
+  { id: 23, nom: "Basket Sport",         categorie: "Baskets",    prix: 329, image: "baskets3.jpg", tailles: T_MIXTE },
+  { id: 24, nom: "Basket Rétro",         categorie: "Baskets",    prix: 349, image: "baskets4.jpg", tailles: T_MIXTE },
   { id: 26, nom: "Basket Légère",        categorie: "Baskets",    prix: 299, tailles: T_MIXTE }
 ];
 
@@ -135,14 +147,44 @@ function imageProduit(p, champ) {
   return p[champ] || p.image || ("images/produit-" + p.id + ".jpg");
 }
 
+// Si le nom donné n'a pas d'extension (ex. "images/baskets1"), on essaie plusieurs formats,
+// d'abord dans le dossier indiqué, puis à la racine du site.
+const EXTENSIONS = [".jpg", ".png", ".webp", ".jpeg"];
+
+function candidatsImage(chemin) {
+  if (/\.(jpe?g|png|webp|gif|avif)$/i.test(chemin)) return [chemin];
+  let noms = [chemin];
+  // "baskets1" et "basket1" sont acceptés tous les deux
+  const m = chemin.match(/^(.*\/)?baskets?(\d+)$/);
+  if (m) {
+    const dossier = m[1] || "";
+    noms = [dossier + "baskets" + m[2], dossier + "basket" + m[2]];
+  }
+  if (chemin.indexOf("images/") === 0) {
+    noms = noms.concat(noms.map(function (n) { return n.slice(7); }));
+  }
+  const liste = [];
+  noms.forEach(function (n) {
+    EXTENSIONS.forEach(function (e) { liste.push(n + e); });
+  });
+  return liste;
+}
+
 function creerCarte(p, champImage) {
   const carte = el("div", "prod-card");
 
   const zone = el("div", "prod-img");
   const img = el("img");
-  img.src = imageProduit(p, champImage);
+  const candidats = candidatsImage(imageProduit(p, champImage));
+  let essai = 0;
+  img.src = candidats[0];
   img.alt = p.nom;
   img.onerror = function () {
+    if (essai < candidats.length - 1) {
+      essai++;
+      img.src = candidats[essai];
+      return;
+    }
     const grille = carte.parentNode;
     carte.remove();
     if (!grille) return;
@@ -280,16 +322,31 @@ function afficherPanier() {
   document.getElementById("total").textContent = totalPanier() + " DH";
 }
 
-function construireMessage(client, lignes) {
+const LIBELLES_PAIEMENT = {
+  livraison: "à la livraison",
+  virement: "virement bancaire",
+  mobile: "portefeuille mobile (Orange Money, Inwi Money, Cash Plus...)"
+};
+
+let clientDB = null;
+function clientSupabase() {
+  if (clientDB) return clientDB;
+  const configure = SUPABASE_URL.indexOf("VOTRE") === -1 && SUPABASE_CLE.indexOf("VOTRE") === -1;
+  if (!configure || !window.supabase) return null;
+  clientDB = window.supabase.createClient(SUPABASE_URL, SUPABASE_CLE);
+  return clientDB;
+}
+
+function construireMessage(client, lignes, numero, mode, total) {
   const detail = lignes.map(function (l) {
     return "- " + l.produit.nom + ", pointure " + l.taille + " x" + l.qte + " = " + (l.qte * l.produit.prix) + " DH";
   });
-  return ["Nouvelle commande", ""]
+  return ["Commande " + numero, ""]
     .concat(detail)
     .concat([
       "",
-      "Total : " + totalPanier() + " DH",
-      "Paiement : à la livraison",
+      "Total : " + total + " DH",
+      "Paiement : " + LIBELLES_PAIEMENT[mode],
       "",
       "Nom : " + client.nom,
       "Téléphone : " + client.tel,
@@ -299,17 +356,32 @@ function construireMessage(client, lignes) {
     .join("\n");
 }
 
+function consignesPaiement(mode, total, numero) {
+  if (mode === "virement") {
+    return "Faites un virement de " + total + " DH à " + PAIEMENT.titulaire + " (RIB : " + PAIEMENT.rib +
+      "). Indiquez " + numero + " en motif, puis envoyez-nous le reçu sur WhatsApp. " +
+      "La commande est expédiée dès réception du virement.";
+  }
+  if (mode === "mobile") {
+    return "Envoyez " + total + " DH au " + PAIEMENT.mobile + " (" + PAIEMENT.titulaire + ") avec Orange Money, " +
+      "Inwi Money, Cash Plus ou l'application de votre banque. Indiquez " + numero + " en motif, " +
+      "puis envoyez-nous la capture d'écran sur WhatsApp.";
+  }
+  return "Vous réglerez " + total + " DH en espèces à la réception de votre commande.";
+}
+
 function afficherErreur(texte) {
   const zone = document.getElementById("erreur-commande");
   zone.textContent = texte;
   zone.hidden = !texte;
 }
 
-function validerCommande(evenement) {
+async function validerCommande(evenement) {
   evenement.preventDefault();
   afficherErreur("");
 
-  const f = evenement.target.elements;
+  const formulaire = evenement.target;
+  const f = formulaire.elements;
   const client = {
     nom: f["nom"].value.trim(),
     tel: f["tel"].value.trim(),
@@ -345,10 +417,44 @@ function validerCommande(evenement) {
     return;
   }
 
-  const lien = "https://wa.me/" + NUMERO_WHATSAPP + "?text=" + encodeURIComponent(construireMessage(client, lignes));
-  window.open(lien, "_blank", "noopener");
+  const choisi = formulaire.querySelector('input[name="paiement"]:checked');
+  const mode = choisi && LIBELLES_PAIEMENT[choisi.value] ? choisi.value : "livraison";
+  const bouton = formulaire.querySelector('button[type="submit"]');
+  bouton.disabled = true;
+  bouton.textContent = "Enregistrement…";
 
-  document.getElementById("lien-whatsapp").href = lien;
+  let numero;
+  let total = totalPanier();
+  const db = clientSupabase();
+  try {
+    if (db) {
+      // Enregistrement dans Supabase : le total est recalculé côté serveur
+      const reponse = await db.rpc("creer_commande", {
+        p_nom: client.nom,
+        p_telephone: telPropre,
+        p_ville: client.ville,
+        p_adresse: client.adresse,
+        p_mode: mode,
+        p_lignes: lignes.map(function (l) { return { produit_id: l.id, taille: l.taille, quantite: l.qte }; })
+      });
+      if (reponse.error) throw reponse.error;
+      numero = reponse.data.numero;
+      total = Number(reponse.data.total);
+    } else {
+      // Supabase pas encore configuré : la commande n'est envoyée que par WhatsApp
+      numero = "CM-" + String(Date.now()).slice(-6);
+    }
+  } catch (e) {
+    afficherErreur("La commande n'a pas pu être enregistrée. Vérifiez votre connexion et réessayez.");
+    bouton.disabled = false;
+    bouton.textContent = "Valider ma commande";
+    return;
+  }
+
+  const message = construireMessage(client, lignes, numero, mode, total);
+  document.getElementById("conf-numero").textContent = numero;
+  document.getElementById("conf-consignes").textContent = consignesPaiement(mode, total, numero);
+  document.getElementById("lien-whatsapp").href = "https://wa.me/" + NUMERO_WHATSAPP + "?text=" + encodeURIComponent(message);
   document.getElementById("panier-contenu").hidden = true;
   document.getElementById("confirmation").hidden = false;
   sauverPanier([]);
