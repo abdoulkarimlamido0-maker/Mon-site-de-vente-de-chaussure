@@ -43,21 +43,21 @@ const PRODUITS = [
   { id: 19, nom: "Boots Daim",           categorie: "Bottes",     prix: 499, tailles: T_MIXTE },
   { id: 20, nom: "Slip-on Toile",        categorie: "Baskets",    prix: 199, tailles: T_MIXTE },
   // Emplacements supplémentaires pour tes photos de baskets : renomme le produit selon la photo
-  { id: 21, nom: "Basket Classic",       categorie: "Baskets",    prix: 289, image: "images/baskets1", tailles: T_MIXTE, populaire: true },
-  { id: 22, nom: "Basket Street",        categorie: "Baskets",    prix: 309, image: "images/baskets2", tailles: T_MIXTE },
-  { id: 23, nom: "Basket Sport",         categorie: "Baskets",    prix: 329, image: "images/baskets3", tailles: T_MIXTE },
-  { id: 24, nom: "Basket Rétro",         categorie: "Baskets",    prix: 349, image: "images/baskets4", tailles: T_MIXTE },
-  { id: 25, nom: "Basket Confort",       categorie: "Baskets",    prix: 269, image: "images/baskets5", tailles: T_MIXTE },
+  { id: 21, nom: "Basket Classic",       categorie: "Baskets",    prix: 289, image: "basket1.jpg", tailles: T_MIXTE, populaire: true },
+  { id: 22, nom: "Basket Street",        categorie: "Baskets",    prix: 309, image: "basket2.jpg", tailles: T_MIXTE },
+  { id: 23, nom: "Basket Sport",         categorie: "Baskets",    prix: 329, image: "basket3.jpg", tailles: T_MIXTE },
+  { id: 24, nom: "Basket Rétro",         categorie: "Baskets",    prix: 349, image: "basket4.jpg", tailles: T_MIXTE },
+  { id: 25, nom: "Basket Confort",       categorie: "Baskets",    prix: 269, tailles: T_MIXTE },
   { id: 26, nom: "Basket Légère",        categorie: "Baskets",    prix: 299, tailles: T_MIXTE },
   // Chaussures de sport : photos img5 à img12 (renomme les produits selon tes photos)
-  { id: 27, nom: "Sport Runner",        categorie: "Sport",      prix: 349, image: "images/img5", tailles: T_MIXTE, populaire: true },
-  { id: 28, nom: "Sport Flex",          categorie: "Sport",      prix: 329, image: "images/img6", tailles: T_MIXTE },
-  { id: 29, nom: "Sport Speed",         categorie: "Sport",      prix: 379, image: "images/img7", tailles: T_MIXTE },
-  { id: 30, nom: "Sport Air",           categorie: "Sport",      prix: 399, image: "images/img8", tailles: T_MIXTE },
-  { id: 31, nom: "Sport Pro",           categorie: "Sport",      prix: 359, image: "images/img9", tailles: T_MIXTE },
-  { id: 32, nom: "Sport Max",           categorie: "Sport",      prix: 429, image: "images/img10", tailles: T_MIXTE },
-  { id: 33, nom: "Sport Light",         categorie: "Sport",      prix: 299, image: "images/img11", tailles: T_MIXTE },
-  { id: 34, nom: "Sport Grip",          categorie: "Sport",      prix: 389, image: "images/img12", tailles: T_MIXTE }
+  { id: 27, nom: "Sport Runner",        categorie: "Sport",      prix: 349, image: "img5.jpg", tailles: T_MIXTE, populaire: true },
+  { id: 28, nom: "Sport Flex",          categorie: "Sport",      prix: 329, image: "img6.jpg", tailles: T_MIXTE },
+  { id: 29, nom: "Sport Speed",         categorie: "Sport",      prix: 379, image: "img7.jpg", tailles: T_MIXTE },
+  { id: 30, nom: "Sport Air",           categorie: "Sport",      prix: 399, image: "img8.jpg", tailles: T_MIXTE },
+  { id: 31, nom: "Sport Pro",           categorie: "Sport",      prix: 359, image: "img9.jpg", tailles: T_MIXTE },
+  { id: 32, nom: "Sport Max",           categorie: "Sport",      prix: 429, image: "img10.jpg", tailles: T_MIXTE },
+  { id: 33, nom: "Sport Light",         categorie: "Sport",      prix: 299, image: "img11.jpg", tailles: T_MIXTE },
+  { id: 34, nom: "Sport Grip",          categorie: "Sport",      prix: 389, image: "img12.jpg", tailles: T_MIXTE }
 ];
 
 /* ====== PANIER (stocké dans le navigateur) ====== */
