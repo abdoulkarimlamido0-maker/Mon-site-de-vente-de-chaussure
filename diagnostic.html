@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagnostic du site</title>
+<style>
+  body{font-family:Arial,sans-serif;max-width:900px;margin:30px auto;padding:0 16px;color:#222}
+  table{border-collapse:collapse;width:100%;margin:10px 0 28px}
+  td,th{border:1px solid #ddd;padding:8px;text-align:left;vertical-align:top;word-break:break-word}
+  .ok{color:#127a2f;font-weight:bold}
+  .ko{color:#b3261e;font-weight:bold}
+</style>
+</head>
+<body>
+<h1>Diagnostic du site</h1>
+<p>Cette page vérifie tes fichiers en ligne. Envoie-moi une capture d'écran du résultat. Supprime-la quand tout fonctionne.</p>
+
+<h2>1. Fichiers du site</h2>
+<table id="t-fichiers"><tr><th>Fichier</th><th>Résultat</th></tr></table>
+
+<h2>2. Versions et réglages</h2>
+<table id="t-contenu"><tr><th>Contrôle</th><th>Résultat</th></tr></table>
+
+<h2>3. Photos</h2>
+<table id="t-images"><tr><th>Photo</th><th>Résultat</th></tr></table>
+
+<script>
+function ajouter(idTable, libelle, ok, detail) {
+  var tr = document.createElement("tr");
+  var a = document.createElement("td");
+  a.textContent = libelle;
+  var b = document.createElement("td");
+  var s = document.createElement("span");
+  s.className = ok ? "ok" : "ko";
+  s.textContent = (ok ? "OK" : "PROBLÈME") + (detail ? " : " + detail : "");
+  b.appendChild(s);
+  tr.append(a, b);
+  document.getElementById(idTable).appendChild(tr);
+}
+
+function lire(fichier) {
+  return fetch(fichier + "?v=" + Date.now(), { cache: "no-store" }).then(function (r) {
+    return r.ok ? r.text() : null;
+  }).catch(function () { return null; });
+}
+
+function imageExiste(chemin) {
+  return new Promise(function (resolve) {
+    var i = new Image();
+    i.onload = function () { resolve(true); };
+    i.onerror = function () { resolve(false); };
+    i.src = chemin + "?v=" + Date.now();
+  });
+}
+
+var FICHIERS = ["index.html", "Shop.html", "panier.html", "Contact.html", "design.css", "extras.css", "app.js"];
+var CONTROLES = [
+  ["Shop.html", 'id="filtres"', "Shop.html est la nouvelle version"],
+  ["index.html", 'src="app.js"', "index.html charge app.js"],
+  ["panier.html", "conf-numero", "panier.html est la nouvelle version"],
+  ["panier.html", "supabase-js", "panier.html charge Supabase"],
+  ["design.css", ".prod-img", "design.css est la nouvelle version"],
+  ["app.js", "candidatsImage", "app.js est la dernière version"]
+];
+var contenus = {};
+
+Promise.all(FICHIERS.map(function (f) {
+  return lire(f).then(function (t) {
+    contenus[f] = t;
+    ajouter("t-fichiers", f, t !== null, t === null ? "introuvable en ligne (vérifie le nom exact)" : "");
+  });
+})).then(function () {
+  CONTROLES.forEach(function (c) {
+    var t = contenus[c[0]];
+    ajouter("t-contenu", c[2], t !== null && t.indexOf(c[1]) !== -1,
+      t === null ? "fichier absent" : (t.indexOf(c[1]) === -1 ? "ancienne version : renvoie ce fichier sur GitHub" : ""));
+  });
+  var js = contenus["app.js"];
+  if (js) {
+    var m = js.match(/const SUPABASE_URL = "([^"]*)"/);
+    var url = m ? m[1] : "";
+    var bon = /^https:\/\/[a-z0-9]+\.supabase\.co$/.test(url);
+    ajouter("t-contenu", "Adresse Supabase", bon, bon ? url : 'doit ressembler à https://xxxx.supabase.co (sans /rest/v1/). Actuel : "' + url + '"');
+    ajouter("t-contenu", "Numéro WhatsApp personnalisé", js.indexOf('"212600000000"') === -1, "remplace 212600000000 par ton numéro");
+    ajouter("t-contenu", "Infos de paiement personnalisées", js.indexOf("Nom Prénom du titulaire") === -1, "remplace les valeurs d'exemple de PAIEMENT");
+  }
+});
+
+// Photos connues
+["shoes.jpg", "claasi.jpg", "tend.jpg", "urb.png", "class.png", "basket.png"].forEach(function (f) {
+  imageExiste(f).then(function (ok) { ajouter("t-images", f, ok, ok ? "" : "introuvable à la racine"); });
+});
+
+// Séries de photos : on teste toutes les variantes courantes (nom, majuscules, extension, dossier)
+var dossiers = ["", "images/"];
+var exts = [".jpg", ".jpeg", ".png", ".webp", ".JPG", ".JPEG", ".PNG", ".WEBP"];
+function verifierSerie(prefixes, numeros) {
+  numeros.forEach(function (n) {
+    var chemins = [];
+    dossiers.forEach(function (dos) { prefixes.forEach(function (p) { exts.forEach(function (e) { chemins.push(dos + p + n + e); }); }); });
+    Promise.all(chemins.map(function (c) { return imageExiste(c).then(function (ok) { return ok ? c : null; }); })).then(function (res) {
+      var trouves = res.filter(function (x) { return x; });
+      ajouter("t-images", prefixes[0] + n, trouves.length > 0,
+        trouves.length ? "trouvée : " + trouves.join(", ") : "aucune variante trouvée (nom, extension ou dossier différent)");
+    });
+  });
+}
+verifierSerie(["baskets", "basket", "Baskets", "Basket"], [1, 2, 3, 4, 5]);
+verifierSerie(["img", "Img", "IMG"], [5, 6, 7, 8, 9, 10, 11, 12]);
+</script>
+</body>
+</html>
