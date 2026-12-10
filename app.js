@@ -74,10 +74,12 @@ function lirePanier() {
 }
 
 function sauverPanier(panier) {
+  let ok = true;
   try {
     localStorage.setItem(CLE_PANIER, JSON.stringify(panier));
-  } catch (e) { /* stockage indisponible : on ignore */ }
+  } catch (e) { ok = false; }   // stockage bloqué (navigation privée, réglages du navigateur)
   majBadge();
+  return ok;
 }
 
 function trouverProduit(id) {
@@ -107,7 +109,7 @@ function ajouterAuPanier(id, taille) {
   } else {
     panier.push({ id: id, taille: taille, qte: 1 });
   }
-  sauverPanier(panier);
+  return sauverPanier(panier);
 }
 
 function changerQuantite(id, taille, delta) {
@@ -137,12 +139,16 @@ function notifier(message) {
     t = document.createElement("div");
     t.id = "toast";
     t.setAttribute("role", "status");
+    // Styles intégrés : le message reste visible même si extras.css n'est pas chargé
+    t.style.cssText = "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;" +
+      "color:#fff;padding:12px 20px;border-radius:8px;z-index:1000;max-width:90%;text-align:center;" +
+      "pointer-events:none;transition:opacity .2s;";
     document.body.appendChild(t);
   }
   t.textContent = message;
-  t.classList.add("visible");
+  t.style.opacity = "1";
   clearTimeout(t._minuteur);
-  t._minuteur = setTimeout(function () { t.classList.remove("visible"); }, 2000);
+  t._minuteur = setTimeout(function () { t.style.opacity = "0"; }, 2500);
 }
 
 function el(tag, classe, texte) {
@@ -225,12 +231,17 @@ function creerCarte(p, champImage) {
   bouton.type = "button";
   bouton.addEventListener("click", function () {
     if (!choix.value) {
-      notifier("Choisissez une pointure");
+      choix.style.outline = "3px solid #c0392b";
+      setTimeout(function () { choix.style.outline = ""; }, 2000);
       choix.focus();
+      notifier("Choisissez d'abord une pointure");
       return;
     }
-    ajouterAuPanier(p.id, Number(choix.value));
-    notifier(p.nom + " ajouté au panier");
+    if (ajouterAuPanier(p.id, Number(choix.value))) {
+      notifier(p.nom + " ajouté au panier");
+    } else {
+      notifier("Panier non enregistré : désactivez la navigation privée de votre navigateur.");
+    }
   });
 
   carte.append(zone, el("p", "prod-cat", p.categorie), el("h3", "", p.nom), prix, choix, bouton);
@@ -468,10 +479,30 @@ async function validerCommande(evenement) {
   const message = construireMessage(client, lignes, numero, mode, total);
   document.getElementById("conf-numero").textContent = numero;
   document.getElementById("conf-consignes").textContent = consignesPaiement(mode, total, numero);
-  document.getElementById("lien-whatsapp").href = "https://wa.me/" + NUMERO_WHATSAPP + "?text=" + encodeURIComponent(message);
+  const lienWhatsApp = document.getElementById("lien-whatsapp");
+  if (NUMERO_WHATSAPP === "212600000000") {
+    // Numéro d'exemple : on n'envoie surtout pas les données du client à un numéro inconnu
+    const bloc = lienWhatsApp.parentNode;
+    if (bloc.previousElementSibling) bloc.previousElementSibling.hidden = true;
+    bloc.hidden = true;
+  } else {
+    lienWhatsApp.href = "https://wa.me/" + NUMERO_WHATSAPP + "?text=" + encodeURIComponent(message);
+  }
   document.getElementById("panier-contenu").hidden = true;
   document.getElementById("confirmation").hidden = false;
   sauverPanier([]);
+}
+
+// Tant que les infos de paiement sont les valeurs d'exemple, ces modes ne sont pas proposés aux clients
+function masquerModesNonConfigures() {
+  const titulaireExemple = PAIEMENT.titulaire.indexOf("Nom Prénom") === 0;
+  const aMasquer = [];
+  if (titulaireExemple || PAIEMENT.rib.indexOf("000 000") === 0) aMasquer.push("virement");
+  if (titulaireExemple || PAIEMENT.mobile === "06 00 00 00 00") aMasquer.push("mobile");
+  aMasquer.forEach(function (mode) {
+    const radio = document.querySelector('input[name="paiement"][value="' + mode + '"]');
+    if (radio && radio.parentNode) radio.parentNode.remove();
+  });
 }
 
 /* ====== INITIALISATION ====== */
@@ -490,6 +521,7 @@ async function validerCommande(evenement) {
     });
   });
 
+  masquerModesNonConfigures();
   afficherPanier();
   initBoutique();
 
