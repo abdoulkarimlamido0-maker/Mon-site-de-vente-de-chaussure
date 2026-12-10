@@ -83,7 +83,15 @@ Votre panier est vide. <a href="Shop.html">Voir la boutique</a>
 <legend>Mode de paiement</legend>
 <label>
 <input type="radio" name="paiement" value="livraison" checked>
-Paiement à la livraison
+Paiement à la livraison (espèces)
+</label>
+<label>
+<input type="radio" name="paiement" value="virement">
+Virement bancaire
+</label>
+<label>
+<input type="radio" name="paiement" value="mobile">
+Portefeuille mobile (Orange Money, Inwi Money, Cash Plus…)
 </label>
 <label>
 <input type="radio" name="paiement" value="carte" disabled>
@@ -93,22 +101,18 @@ Carte bancaire (bientôt disponible)
 
 <p id="erreur-commande" class="erreur" role="alert" hidden></p>
 
-<button type="submit" class="btn">Envoyer ma commande sur WhatsApp</button>
+<button type="submit" class="btn">Valider ma commande</button>
 </form>
 
 </div>
 
 <div id="confirmation" class="confirmation" hidden>
-<h3>Commande prête à être envoyée</h3>
-<p>
-WhatsApp s'est ouvert avec le récapitulatif de votre commande.
-Appuyez sur « Envoyer » pour la valider. Nous vous contactons pour confirmer la livraison.
-</p>
-<p>
-WhatsApp ne s'est pas ouvert ?
-<a id="lien-whatsapp" href="#" target="_blank" rel="noopener">Cliquez ici pour envoyer la commande</a>.
-</p>
-<p><a href="Shop.html" class="btn">Retour à la boutique</a></p>
+<h3>Commande enregistrée</h3>
+<p>Votre numéro de commande : <strong id="conf-numero"></strong></p>
+<p class="consigne" id="conf-consignes"></p>
+<p>Appuyez sur le bouton ci-dessous pour nous envoyer votre confirmation sur WhatsApp : c'est ce qui nous prévient immédiatement.</p>
+<p><a id="lien-whatsapp" class="btn" href="#" target="_blank" rel="noopener">Envoyer sur WhatsApp</a></p>
+<p><a href="Shop.html">Retour à la boutique</a></p>
 </div>
 
 </div>
@@ -128,6 +132,7 @@ WhatsApp ne s'est pas ouvert ?
 </div>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="app.js"></script>
 
 </body>
