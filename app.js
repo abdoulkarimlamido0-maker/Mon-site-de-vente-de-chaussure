@@ -1,7 +1,7 @@
 /* ====== CONFIGURATION (à modifier) ====== */
 // Numéro WhatsApp de la boutique : format international, sans "+" ni espaces
 // Exemple : 212612345678
-const NUMERO_WHATSAPP = "212600000000";
+const NUMERO_WHATSAPP = "2120709312957";
 
 // Supabase : Dashboard > Settings > API Keys > clé "Publishable" (commence par sb_publishable_).
 // Mets ICI uniquement la clé publique. JAMAIS la clé "secret" (sb_secret_...) ni "service_role".
