@@ -5,7 +5,7 @@ const NUMERO_WHATSAPP = "212600000000";
 
 // Supabase : Dashboard > Settings > API Keys > clé "Publishable" (commence par sb_publishable_).
 // Mets ICI uniquement la clé publique. JAMAIS la clé "secret" (sb_secret_...) ni "service_role".
-const SUPABASE_URL = "https://ciwsrgsapnwusezytwnb.supabase.co/rest/v1/";
+const SUPABASE_URL = "https://ciwsrgsapnwusezytwnb.supabase.co";
 const SUPABASE_CLE = "sb_publishable_SPBVYuVEWcNpm7zkajDOPA_JofROosd";
 
 // Infos affichées au client APRÈS validation de sa commande (à remplacer par les tiennes)
@@ -43,11 +43,21 @@ const PRODUITS = [
   { id: 19, nom: "Boots Daim",           categorie: "Bottes",     prix: 499, tailles: T_MIXTE },
   { id: 20, nom: "Slip-on Toile",        categorie: "Baskets",    prix: 199, tailles: T_MIXTE },
   // Emplacements supplémentaires pour tes photos de baskets : renomme le produit selon la photo
-  { id: 21, nom: "Basket Classic",       categorie: "Baskets",    prix: 289, image: "baskets1.jpg", tailles: T_MIXTE, populaire: true },
-  { id: 22, nom: "Basket Street",        categorie: "Baskets",    prix: 309, image: "baskets2.jpg", tailles: T_MIXTE },
-  { id: 23, nom: "Basket Sport",         categorie: "Baskets",    prix: 329, image: "baskets3.jpg", tailles: T_MIXTE },
-  { id: 24, nom: "Basket Rétro",         categorie: "Baskets",    prix: 349, image: "baskets4.jpg", tailles: T_MIXTE },
-  { id: 26, nom: "Basket Légère",        categorie: "Baskets",    prix: 299, tailles: T_MIXTE }
+  { id: 21, nom: "Basket Classic",       categorie: "Baskets",    prix: 289, image: "images/baskets1", tailles: T_MIXTE, populaire: true },
+  { id: 22, nom: "Basket Street",        categorie: "Baskets",    prix: 309, image: "images/baskets2", tailles: T_MIXTE },
+  { id: 23, nom: "Basket Sport",         categorie: "Baskets",    prix: 329, image: "images/baskets3", tailles: T_MIXTE },
+  { id: 24, nom: "Basket Rétro",         categorie: "Baskets",    prix: 349, image: "images/baskets4", tailles: T_MIXTE },
+  { id: 25, nom: "Basket Confort",       categorie: "Baskets",    prix: 269, image: "images/baskets5", tailles: T_MIXTE },
+  { id: 26, nom: "Basket Légère",        categorie: "Baskets",    prix: 299, tailles: T_MIXTE },
+  // Chaussures de sport : photos img5 à img12 (renomme les produits selon tes photos)
+  { id: 27, nom: "Sport Runner",        categorie: "Sport",      prix: 349, image: "images/img5", tailles: T_MIXTE, populaire: true },
+  { id: 28, nom: "Sport Flex",          categorie: "Sport",      prix: 329, image: "images/img6", tailles: T_MIXTE },
+  { id: 29, nom: "Sport Speed",         categorie: "Sport",      prix: 379, image: "images/img7", tailles: T_MIXTE },
+  { id: 30, nom: "Sport Air",           categorie: "Sport",      prix: 399, image: "images/img8", tailles: T_MIXTE },
+  { id: 31, nom: "Sport Pro",           categorie: "Sport",      prix: 359, image: "images/img9", tailles: T_MIXTE },
+  { id: 32, nom: "Sport Max",           categorie: "Sport",      prix: 429, image: "images/img10", tailles: T_MIXTE },
+  { id: 33, nom: "Sport Light",         categorie: "Sport",      prix: 299, image: "images/img11", tailles: T_MIXTE },
+  { id: 34, nom: "Sport Grip",          categorie: "Sport",      prix: 389, image: "images/img12", tailles: T_MIXTE }
 ];
 
 /* ====== PANIER (stocké dans le navigateur) ====== */
@@ -149,16 +159,20 @@ function imageProduit(p, champ) {
 
 // Si le nom donné n'a pas d'extension (ex. "images/baskets1"), on essaie plusieurs formats,
 // d'abord dans le dossier indiqué, puis à la racine du site.
-const EXTENSIONS = [".jpg", ".png", ".webp", ".jpeg"];
+const EXTENSIONS = [".jpg", ".png", ".webp", ".jpeg", ".JPG", ".PNG", ".JPEG"];
+
+const FAMILLES_NOMS = [["baskets", "basket", "Baskets", "Basket"], ["img", "Img", "IMG"]];
 
 function candidatsImage(chemin) {
   if (/\.(jpe?g|png|webp|gif|avif)$/i.test(chemin)) return [chemin];
   let noms = [chemin];
-  // "baskets1" et "basket1" sont acceptés tous les deux
-  const m = chemin.match(/^(.*\/)?baskets?(\d+)$/);
+  // Variantes acceptées : baskets1 / basket1 et img5 / Img5 / IMG5
+  const m = chemin.match(/^(.*\/)?([A-Za-z]+)(\d+)$/);
   if (m) {
-    const dossier = m[1] || "";
-    noms = [dossier + "baskets" + m[2], dossier + "basket" + m[2]];
+    const famille = FAMILLES_NOMS.find(function (f) { return f.indexOf(m[2]) !== -1; });
+    if (famille) {
+      noms = famille.map(function (prefixe) { return (m[1] || "") + prefixe + m[3]; });
+    }
   }
   if (chemin.indexOf("images/") === 0) {
     noms = noms.concat(noms.map(function (n) { return n.slice(7); }));
